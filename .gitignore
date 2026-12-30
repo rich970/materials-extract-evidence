@@ -1,0 +1,17 @@
+# API keys and local environment settings
+.env
+.env.*
+!.env.example
+
+# Local databases and generated data
+/databases/
+/outputs/
+
+# Private project instructions
+/.github/copilot-instructions.md
+
+# Python and notebook artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
