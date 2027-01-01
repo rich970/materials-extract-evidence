@@ -1,4 +1,7 @@
 requests
 google-genai
 langextract
+streamlit
+pandas
+jupyter
 ipykernel
