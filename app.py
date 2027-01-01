@@ -29,6 +29,18 @@ def _set_api_key(api_key: str) -> None:
         os.environ["GEMINI_API_KEY"] = api_key.strip()
 
 
+def _available_properties(database: EvidenceDatabase) -> list[str]:
+    records = database.get_records(limit=5000)
+    return sorted(
+        {
+            str(record["property_name"])
+            for record in records
+            if record.get("property_name")
+        },
+        key=str.casefold,
+    )
+
+
 st.set_page_config(page_title="Materials Evidence", layout="wide")
 st.title("Materials Property Evidence")
 st.caption(
@@ -142,8 +154,12 @@ with search_tab:
 
 with evidence_tab:
     st.subheader("Browse saved evidence")
-    property_filter = st.text_input(
-        "Filter by property (leave blank to show all)",
+    evidence_database = _database()
+    properties = _available_properties(evidence_database)
+    property_filter = st.selectbox(
+        "Property",
+        options=[None, *properties],
+        format_func=lambda value: value or "All properties",
         key="evidence_property_filter",
     )
     evidence_limit = st.number_input(
@@ -153,8 +169,8 @@ with evidence_tab:
         value=200,
         key="evidence_limit",
     )
-    records = _database().get_records(
-        property_filter.strip() or None,
+    records = evidence_database.get_records(
+        property_filter,
         limit=int(evidence_limit),
     )
     if records:
@@ -169,8 +185,12 @@ with evidence_tab:
 
 with question_tab:
     st.subheader("Ask about stored evidence")
-    question_property = st.text_input(
-        "Property to use (leave blank to use any property)",
+    question_database = _database()
+    properties = _available_properties(question_database)
+    question_property = st.selectbox(
+        "Property to use",
+        options=[None, *properties],
+        format_func=lambda value: value or "All properties",
         key="question_property",
     )
     question_limit = st.number_input(
@@ -188,8 +208,8 @@ with question_tab:
         ),
     )
     if st.button("Answer question", type="primary"):
-        records = _database().get_records(
-            question_property.strip() or None,
+        records = question_database.get_records(
+            question_property,
             limit=int(question_limit),
         )
         if not research_question.strip():
